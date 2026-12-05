@@ -1,6 +1,8 @@
 package dev.tentaworks.client;
 
 import com.simibubi.create.AllSoundEvents;
+import dev.tentaworks.config.TentaworksClientConfig;
+import dev.tentaworks.config.TentaworksConfig;
 import dev.tentaworks.rig.RigEnchants;
 import dev.tentaworks.rig.RigState;
 import net.minecraft.client.Minecraft;
@@ -26,15 +28,15 @@ public final class RigSounds {
 
     /** {@code p}: the Grip point in world coords. */
     static boolean plant(Player player, Vec3 p) {
-        return at(player, p, AllSoundEvents.SLIME_ADDED.getMainEvent(), 0.3F, 0.75F + 0.1F * player.getRandom().nextFloat());
+        return at(player, p, AllSoundEvents.SLIME_ADDED.getMainEvent(), 0.3F * (float) TentaworksClientConfig.sound_volume(), 0.75F + 0.1F * player.getRandom().nextFloat());
     }
 
     static void lift(Player player, Vec3 p) {
-        at(player, p, AllSoundEvents.SLIME_ADDED.getMainEvent(), 0.12F, 0.5F);
+        at(player, p, AllSoundEvents.SLIME_ADDED.getMainEvent(), 0.12F * (float) TentaworksClientConfig.sound_volume(), 0.5F);
     }
 
     static void hiss(Player player, float volume, float pitch) {
-        at(player, player.position().add(0, 1.2, 0), AllSoundEvents.STEAM.getMainEvent(), volume, pitch);
+        at(player, player.position().add(0, 1.2, 0), AllSoundEvents.STEAM.getMainEvent(), volume * (float) TentaworksClientConfig.sound_volume(), pitch);
     }
 
     static void activate(Player player, boolean on) {
@@ -44,7 +46,7 @@ public final class RigSounds {
     }
 
     static void letGo(Player player) {
-        at(player, player.position().add(0, 1.2, 0), AllSoundEvents.SLIME_ADDED.getMainEvent(), 0.25F, 0.5F);
+        at(player, player.position().add(0, 1.2, 0), AllSoundEvents.SLIME_ADDED.getMainEvent(), 0.25F * (float) TentaworksClientConfig.sound_volume(), 0.5F);
     }
 
     static void whir(Player player, RigVisuals.Visual v) {
@@ -101,7 +103,7 @@ public final class RigSounds {
                 stop();
                 return;
             }
-            volume = (float) Mth.clamp(visual.speed * 0.5, 0.01, 0.15);
+            volume = (float) Mth.clamp(visual.speed * 0.5, 0.01, 0.15) * (float) TentaworksClientConfig.sound_volume();
             pitch = (float) Mth.clamp(1.1 + visual.speed, 1.1, 1.6);
             follow();
         }

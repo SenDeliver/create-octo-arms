@@ -102,6 +102,8 @@ public final class TentaworksLang {
         REGISTRATE.addRawLang(cfg + "movement.forward", "W and S follow");
         REGISTRATE.addRawLang(cfg + "movement.forward.look", "Look");
         REGISTRATE.addRawLang(cfg + "movement.forward.flat", "Flat");
+        REGISTRATE.addRawLang(cfg + "sound", "Sound");
+        REGISTRATE.addRawLang(cfg + "sound.volume", "Volume");
         REGISTRATE.addRawLang(cfg + "reach", "Reach");
         REGISTRATE.addRawLang(cfg + "reach.copper", "Copper Reach");
         REGISTRATE.addRawLang(cfg + "reach.netherite", "Netherite Reach");
@@ -125,6 +127,7 @@ public final class TentaworksLang {
         REGISTRATE.addRawLang(cfg + "curios.backSlot", "Rig in the back slot");
         REGISTRATE.addRawLang(cfg + "animation.walkWhileHeld.tooltip", "Vanilla walk animation (swinging arms and legs) while the Rig carries you or a Ship carries you with it. Off: the body hangs still");
         REGISTRATE.addRawLang(cfg + "movement.forward.tooltip", "What W and S follow while the Rig carries you. Look: the camera, look down and W takes you down. Flat: level only, like walking or creative flight; jump and sneak change the height");
+        REGISTRATE.addRawLang(cfg + "sound.volume.tooltip", "Volume of the steam and slime sounds the octo arm makes");
         REGISTRATE.addRawLang(cfg + "reach.copper.tooltip", "Grip Reach of a Copper Rig, blocks. Far Reach adds to it, up to 16 in total");
         REGISTRATE.addRawLang(cfg + "reach.netherite.tooltip", "Grip Reach of a Netherite Rig, blocks. Far Reach adds to it, up to 16 in total");
         REGISTRATE.addRawLang(cfg + "speed.max.tooltip", "Base top Rig speed, before Swift, in blocks per second: the highest Speed a player can set in Rig Settings. Swift multiplies it on its own Rig");
