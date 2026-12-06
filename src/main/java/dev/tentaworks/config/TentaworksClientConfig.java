@@ -15,6 +15,7 @@ public final class TentaworksClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue WALK_WHILE_HELD;
     public static final ModConfigSpec.EnumValue<ForwardMode> FORWARD;
+    public static final ModConfigSpec.DoubleValue Sound_Volume;
 
     /** What {@code W}/{@code S} follow while the Rig carries you. */
     public enum ForwardMode implements TranslatableEnum {
@@ -32,18 +33,36 @@ public final class TentaworksClientConfig {
     static {
         String t = TentaworksIds.MOD_ID + ".configuration.";
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+
         b.translation(t + "animation").push("animation");
-        WALK_WHILE_HELD = b.comment("Vanilla walk animation (swinging arms and legs) while the Rig carries you or a Ship carries you with it. Off: the body hangs still")
-                .translation(t + "animation.walkWhileHeld").define("walkWhileHeld", false);
+        WALK_WHILE_HELD = b.
+                comment("Vanilla walk animation (swinging arms and legs) while the Rig carries you or a Ship carries you with it. Off: the body hangs still")
+                .translation(t + "animation.walkWhileHeld")
+                .define("walkWhileHeld", false);
         b.pop();
+
         b.translation(t + "movement").push("movement");
-        FORWARD = b.comment("What W and S follow while the Rig carries you. LOOK: the camera, look down and W takes you down. FLAT: level only, like walking or creative flight; jump and sneak change the height")
-                .translation(t + "movement.forward").defineEnum("forward", ForwardMode.LOOK);
+        FORWARD = b
+                .comment("What W and S follow while the Rig carries you. LOOK: the camera, look down and W takes you down. FLAT: level only, like walking or creative flight; jump and sneak change the height")
+                .translation(t + "movement.forward")
+                .defineEnum("forward", ForwardMode.LOOK);
         b.pop();
+
+        b.translation(t + "sound").push("sound");
+        Sound_Volume = b
+                .comment("Volume of the steam and slime sounds the octo arm makes")
+                .translation(t + "sound.volume")
+                .defineInRange("volume", 1.0, 0.0, 1.0);
+        b.pop();
+
         SPEC = b.build();
     }
 
     private TentaworksClientConfig() {
+    }
+
+    public static double sound_volume() {
+        return TentaworksConfig.value(Sound_Volume);
     }
 
     public static boolean walkWhileHeld() {
