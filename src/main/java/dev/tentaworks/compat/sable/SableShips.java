@@ -163,8 +163,15 @@ public final class SableShips implements ShipFrames {
     }
 
     private static @Nullable AABB box(SubLevelAccess s) {
-        BoundingBox3dc b = s.boundingBox();
-        return b == null ? null : new AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ());
+        return box(s.boundingBox());
+    }
+
+    private static @Nullable AABB box(@Nullable BoundingBox3dc b) {
+        return b == null ? null : ShipBuild.worldBox(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ());
+    }
+
+    private static boolean finite(Vec3 v) {
+        return Double.isFinite(v.x) && Double.isFinite(v.y) && Double.isFinite(v.z);
     }
 
     /** Every call guarded: a Sable whose internals moved gives a dead body (released, never thrown) instead of a crash. */
@@ -182,8 +189,7 @@ public final class SableShips implements ShipFrames {
         @Override
         public AABB worldBounds() {
             try {
-                BoundingBox3dc b = ship.boundingBox();
-                return b == null ? null : new AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ());
+                return box(ship.boundingBox());
             } catch (LinkageError e) {
                 return null;
             }
@@ -193,7 +199,7 @@ public final class SableShips implements ShipFrames {
         public AABB localBounds() {
             try {
                 BoundingBox3ic b = ship.getPlot() == null ? null : ship.getPlot().getBoundingBox();
-                return b == null ? null : new AABB(b.minX(), b.minY(), b.minZ(), b.maxX() + 1, b.maxY() + 1, b.maxZ() + 1);
+                return b == null ? null : ShipBuild.localBox(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ());
             } catch (LinkageError e) {
                 return null;
             }
@@ -212,6 +218,8 @@ public final class SableShips implements ShipFrames {
         public boolean alive() {
             try {
                 if (ship.isRemoved()) return false;
+                if (ship.getPlot() != null && localBounds() == null) return false;
+                if (!pose(ship.logicalPose()).finite()) return false;
                 RigidBodyHandle h = RigidBodyHandle.of(ship);
                 return h != null && h.isValid();
             } catch (LinkageError e) {
@@ -221,11 +229,16 @@ public final class SableShips implements ShipFrames {
 
         @Override
         public void velocity(Vec3 linear, Vec3 angular) {
+            if (!finite(linear) || !finite(angular)) return;
             try {
                 RigidBodyHandle h = RigidBodyHandle.of(ship);
                 if (h == null || !h.isValid()) return;
-                Vector3d dv = new Vector3d(linear.x, linear.y, linear.z).sub(h.getLinearVelocity(new Vector3d()));
-                Vector3d dw = new Vector3d(angular.x, angular.y, angular.z).sub(h.getAngularVelocity(new Vector3d()));
+                Vector3d curV = h.getLinearVelocity(new Vector3d());
+                Vector3d curW = h.getAngularVelocity(new Vector3d());
+                if (!curV.isFinite() || !curW.isFinite()) return;
+                Vector3d dv = new Vector3d(linear.x, linear.y, linear.z).sub(curV);
+                Vector3d dw = new Vector3d(angular.x, angular.y, angular.z).sub(curW);
+                if (!dv.isFinite() || !dw.isFinite()) return;
                 h.addLinearAndAngularVelocity(dv, dw);
             } catch (LinkageError ignored) {
             }

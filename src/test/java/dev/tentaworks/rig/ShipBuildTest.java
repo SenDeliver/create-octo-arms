@@ -11,6 +11,10 @@ import java.util.List;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The held Ship's build: Ships whose boxes touch it, step by step, bounded; a separate Ship stays out. */
 class ShipBuildTest {
@@ -80,5 +84,38 @@ class ShipBuildTest {
         AABB t = ShipBuild.worldBox(turned, local);
         assertEquals(1, t.getXsize(), 1e-9, "a quarter turn: 3 long along z now");
         assertEquals(3, t.getZsize(), 1e-9);
+    }
+
+    @Test
+    void emptyInvertedOrNonFiniteBoundsAreRejected() {
+        assertNull(ShipBuild.localBox(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE),
+                "Sable BoundingBox3i.EMPTY must not become a 4-billion-block AABB");
+        assertNull(ShipBuild.localBox(5, 0, 0, 4, 1, 1));
+        AABB unit = ShipBuild.localBox(10, 20, 30, 10, 20, 30);
+        assertNotNull(unit);
+        assertEquals(new AABB(10, 20, 30, 11, 21, 31), unit);
+        AABB maxEdge = ShipBuild.localBox(Integer.MAX_VALUE, 0, 0, Integer.MAX_VALUE, 0, 0);
+        assertNotNull(maxEdge);
+        assertEquals((double) Integer.MAX_VALUE + 1, maxEdge.maxX, "maxX + 1 must not int-overflow");
+
+        assertNull(ShipBuild.worldBox(Double.NaN, 0, 0, 1, 1, 1));
+        assertNull(ShipBuild.worldBox(0, 0, 0, Double.POSITIVE_INFINITY, 1, 1));
+        assertNull(ShipBuild.worldBox(2, 0, 0, 1, 1, 1));
+        assertEquals(new AABB(0, 1, 2, 3, 4, 5), ShipBuild.worldBox(0, 1, 2, 3, 4, 5));
+
+        Part held = new Part("held", box(0, 0, 0, 1, 1, 1));
+        Part nan = new Part("nan", new AABB(Double.NaN, 0, 0, 1, 1, 1));
+        assertEquals(List.of("held"), ShipBuild.group(held, Part::box, q -> List.of(held, nan), Part::id).stream().map(Part::id).toList());
+        assertEquals(List.of("nan"), ShipBuild.group(nan, Part::box, q -> List.of(held), Part::id).stream().map(Part::id).toList());
+    }
+
+    @Test
+    void poseNormalizesZeroQuaternionAndDetectsNonFiniteComponents() {
+        Pose zero = new Pose(new Vector3d(1, 2, 3), new Quaterniond(0, 0, 0, 0), new Vector3d(0, 0, 0));
+        assertTrue(zero.finite(), "zero quaternion must fall back to identity instead of NaN");
+        assertEquals(1.0, zero.orientation().w(), 1e-9);
+        assertFalse(new Pose(new Vector3d(Double.NaN, 0, 0), new Quaterniond(), new Vector3d()).finite());
+        assertFalse(new Pose(new Vector3d(), new Quaterniond(Double.NaN, 0, 0, 1), new Vector3d()).finite());
+        assertFalse(new Pose(new Vector3d(), new Quaterniond(), new Vector3d(0, Double.POSITIVE_INFINITY, 0)).finite());
     }
 }

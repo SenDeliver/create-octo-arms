@@ -9,6 +9,10 @@ Platforms: the same version number ships for every supported Minecraft version (
 
 ## [Unreleased]
 
+### Fixed
+
+- **1.21.1 only:** Ship Grab: reject empty/inverted Sable plot bounds (`BoundingBox3i.EMPTY`) and non-finite Ship poses or velocities, reset the hold feed-forward when the Ship's pivot shifts, and guard the hull ray segment so a carried sublevel breaking or losing blocks no longer freezes the game (issue #47).
+
 ## [2.0.0] - 2026-11-09
 
 Actuators: two more arms for the Rig, one for each hand. The four Tentacles carry you as before; the Actuators mine, build, fight, Grab and Throw out to the Rig's Reach.
@@ -340,11 +344,16 @@ First release as **Create: Octo Arms** (mod id `tentaworks`), server-internal, n
 [1.7.1]: https://github.com/SenDeliver/create-octo-arms/compare/v1.7.0%2Bmc1.21.1...v1.7.1%2Bmc1.21.1
 [1.7.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.6.0%2Bmc1.21.1...v1.7.0%2Bmc1.21.1
 [1.6.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.5.1%2Bmc1.21.1...v1.6.0%2Bmc1.21.1
-[1.5.1]: https://github.com/SenDeliver/create-octo-arms/compare/v1.5.0...v1.5.1%2Bmc1.21.1
-[1.5.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.3.1...v1.4.0
-[1.3.1]: https://github.com/SenDeliver/create-octo-arms/compare/v1.3.0...v1.3.1
-[1.3.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.2.1...v1.3.0
-[1.2.1]: https://github.com/SenDeliver/create-octo-arms/compare/v1.2.0...v1.2.1
-[1.1.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.0.0...v1.1.0
+[1.5.1]: https://github.com/SenDeliver/create-octo-arms/compare/v1.5.0%2Bmc1.21.1...v1.5.1%2Bmc1.21.1
+[1.5.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.4.0%2Bmc1.21.1...v1.5.0%2Bmc1.21.1
+[1.4.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.3.1%2Bmc1.21.1...v1.4.0%2Bmc1.21.1
+[1.3.1]: https://github.com/SenDeliver/create-octo-arms/compare/v1.3.0%2Bmc1.21.1...v1.3.1%2Bmc1.21.1
+[1.3.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.2.1%2Bmc1.21.1...v1.3.0%2Bmc1.21.1
+[1.2.1]: https://github.com/SenDeliver/create-octo-arms/compare/v1.2.0%2Bmc1.21.1...v1.2.1%2Bmc1.21.1
+[1.2.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.1.5%2Bmc1.21.1...v1.2.0%2Bmc1.21.1
+[1.1.5]: https://github.com/SenDeliver/create-octo-arms/compare/v1.1.3%2Bmc1.21.1...v1.1.5%2Bmc1.21.1
+[1.1.3]: https://github.com/SenDeliver/create-octo-arms/compare/v1.1.2%2Bmc1.21.1...v1.1.3%2Bmc1.21.1
+[1.1.2]: https://github.com/SenDeliver/create-octo-arms/compare/v1.1.1%2Bmc1.21.1...v1.1.2%2Bmc1.21.1
+[1.1.1]: https://github.com/SenDeliver/create-octo-arms/compare/v1.1.0%2Bmc1.21.1...v1.1.1%2Bmc1.21.1
+[1.1.0]: https://github.com/SenDeliver/create-octo-arms/compare/v1.0.0...v1.1.0%2Bmc1.21.1
 [1.0.0]: https://github.com/SenDeliver/create-octo-arms/releases/tag/v1.0.0

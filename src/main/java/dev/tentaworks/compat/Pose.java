@@ -19,8 +19,17 @@ public final class Pose {
 
     public Pose(Vector3dc position, Quaterniondc orientation, Vector3dc pivot) {
         this.position = new Vector3d(position);
-        this.orientation = new Quaterniond(orientation).normalize();
+        Quaterniond q = new Quaterniond(orientation);
+        if (q.isFinite()) {
+            if (q.lengthSquared() > 1.0E-12) q.normalize();
+            else q.identity();
+        }
+        this.orientation = q;
         this.pivot = new Vector3d(pivot);
+    }
+
+    public boolean finite() {
+        return position.isFinite() && orientation.isFinite() && pivot.isFinite();
     }
 
     public Vec3 toWorld(Vec3 local) {
