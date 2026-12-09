@@ -3,6 +3,7 @@ package dev.tentaworks.rig;
 import com.simibubi.create.content.contraptions.actors.seat.SeatBlock;
 import dev.tentaworks.TentaworksIds;
 import dev.tentaworks.compat.Frame;
+import dev.tentaworks.compat.Pose;
 import dev.tentaworks.compat.ShipBody;
 import dev.tentaworks.compat.ShipFrames;
 import dev.tentaworks.config.TentaworksConfig;
@@ -162,6 +163,7 @@ public final class Grab {
         int turnTick, turns;
         Vec3 lastAim;
         @Nullable Quaterniond lastWant;
+        @Nullable Vector3d lastPivot;
         double mass = -1;
         Vec3 taken;
         Vec3 grabLocal;
@@ -678,7 +680,9 @@ public final class Grab {
     private static @Nullable AABB freshBox(ShipBody body) {
         if (!body.alive()) return null;
         AABB local = body.localBounds();
-        return local == null ? body.worldBounds() : ShipBuild.worldBox(body.frame().pose(), local);
+        if (local == null) return body.worldBounds();
+        Pose pose = body.frame().pose();
+        return pose.finite() ? ShipBuild.worldBox(pose, local) : body.worldBounds();
     }
 
     private static Set<Object> ids(List<ShipBody> parts) {
@@ -1004,6 +1008,12 @@ public final class Grab {
      */
     private static void holdShip(ServerPlayer wearer, Held h) {
         Frame f = h.ship.frame();
+        if (!f.pose().finite()) {
+            release(wearer, "gone", null);
+            return;
+        }
+        if (h.lastPivot != null && h.lastPivot.distanceSquared(f.pose().pivot()) > 1.0E-6) h.lastAim = null;
+        h.lastPivot = new Vector3d(f.pose().pivot());
         float yaw = wearer.getYRot();
         double[] step = Hold.turnStep(h.bank, h.hands.reaching(), Hold.TURN_RATE * h.weight.turn());
         if (step[0] != 0 || step[1] != 0) {
@@ -1036,9 +1046,18 @@ public final class Grab {
         Vec3 v = feed.add(aim.subtract(vec(f.pose().position())).scale(SHIP_GAIN * servo));
         if (v.length() > SHIP_MAX_SPEED * servo) v = v.normalize().scale(SHIP_MAX_SPEED * servo);
         Vec3 err = rotation(new Quaterniond(want).mul(new Quaterniond(f.pose().orientation()).conjugate()));
-        h.ship.velocity(v, err.scale(SHIP_GAIN * servo).add(spin));
+        Vec3 w = err.scale(SHIP_GAIN * servo).add(spin);
+        if (!finite(v) || !finite(w)) {
+            release(wearer, "gone", null);
+            return;
+        }
+        h.ship.velocity(v, w);
         h.centre = f.toWorld(h.local);
         far(wearer, h, nearestTip(h, f, Grips.body(wearer)));
+    }
+
+    private static boolean finite(Vec3 v) {
+        return Double.isFinite(v.x) && Double.isFinite(v.y) && Double.isFinite(v.z);
     }
 
     /** The held Ship is Overhead this tick: Overhead asked and its bounds known. */
@@ -1083,16 +1102,19 @@ public final class Grab {
     /** The first block of the held Ship on a plot-space segment, in plot space only (no world block, no other Ship). */
     private static ShipHands.Ray hullRay(Held h) {
         Level level = h.level;
-        return (from, to) -> BlockGetter.traverseBlocks(from, to, (Void) null, (c, pos) -> {
-            if (!level.isLoaded(pos)) return null;
-            BlockState state = level.getBlockState(pos);
-            if (state.isAir()) return null;
-            VoxelShape shape = state.getCollisionShape(level, pos);
-            BlockHitResult hit = shape.isEmpty() ? null : shape.clip(from, to, pos);
-            if (hit == null) return null;
-            Frame on = ShipFrames.get().containing(level, pos);
-            return on == null || !on.id().equals(h.ship.id()) ? null : new ShipHands.Hit(hit.getLocation(), Vec3.atLowerCornerOf(hit.getDirection().getNormal()));
-        }, c -> null);
+        return (from, to) -> {
+            if (!ActuatorReach.segment(from, to, "ship hull ray")) return null;
+            return BlockGetter.traverseBlocks(from, to, (Void) null, (c, pos) -> {
+                if (!level.isLoaded(pos)) return null;
+                BlockState state = level.getBlockState(pos);
+                if (state.isAir()) return null;
+                VoxelShape shape = state.getCollisionShape(level, pos);
+                BlockHitResult hit = shape.isEmpty() ? null : shape.clip(from, to, pos);
+                if (hit == null) return null;
+                Frame on = ShipFrames.get().containing(level, pos);
+                return on == null || !on.id().equals(h.ship.id()) ? null : new ShipHands.Hit(hit.getLocation(), Vec3.atLowerCornerOf(hit.getDirection().getNormal()));
+            }, c -> null);
+        };
     }
 
     /**

@@ -28,6 +28,25 @@ public final class ShipBuild {
     private ShipBuild() {
     }
 
+    /** Plot-space block bounds as an AABB, or null when empty/inverted (such as Sable's {@code BoundingBox3i.EMPTY}). */
+    public static @Nullable AABB localBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        if (minX > maxX || minY > maxY || minZ > maxZ) return null;
+        return new AABB(minX, minY, minZ, (double) maxX + 1, (double) maxY + 1, (double) maxZ + 1);
+    }
+
+    /** World-space bounds as an AABB, or null when non-finite or inverted. */
+    public static @Nullable AABB worldBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        if (!Double.isFinite(minX) || !Double.isFinite(minY) || !Double.isFinite(minZ)
+                || !Double.isFinite(maxX) || !Double.isFinite(maxY) || !Double.isFinite(maxZ)
+                || minX > maxX || minY > maxY || minZ > maxZ) return null;
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    private static boolean finite(@Nullable AABB b) {
+        return b != null && Double.isFinite(b.minX) && Double.isFinite(b.minY) && Double.isFinite(b.minZ)
+                && Double.isFinite(b.maxX) && Double.isFinite(b.maxY) && Double.isFinite(b.maxZ);
+    }
+
     /** The world box around {@code local} (plot space) under {@code pose}: the 8 corners turned and moved. */
     public static AABB worldBox(Pose pose, AABB local) {
         double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, minZ = Double.MAX_VALUE;
@@ -58,13 +77,13 @@ public final class ShipBuild {
         queue.add(seed);
         while (!queue.isEmpty() && out.size() < MAX) {
             AABB b = box.apply(queue.poll());
-            if (b == null) continue;
+            if (!finite(b)) continue;
             AABB touch = b.inflate(TOUCH);
             for (T c : near.apply(b.inflate(TOUCH + BROAD))) {
                 if (out.size() >= MAX) break;
                 if (seen.contains(id.apply(c))) continue;
                 AABB cb = box.apply(c);
-                if (cb == null || !cb.intersects(touch)) continue;
+                if (!finite(cb) || !cb.intersects(touch)) continue;
                 seen.add(id.apply(c));
                 out.add(c);
                 queue.add(c);
